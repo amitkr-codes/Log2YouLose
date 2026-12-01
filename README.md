@@ -1,152 +1,57 @@
 # 🔐 Password Entropy Analyzer
 
-A beautiful, real-time password strength analyzer built with Vue 3 and TypeScript. This tool provides comprehensive security analysis including entropy calculations, crack time estimates, and visual feedback to help users create stronger passwords.
+A real-time password entropy calculator built with Vue 3, TypeScript and Tailwind CSS. It shows a **theoretical** entropy figure and a rough offline crack-time for a typed password, plus a character checklist.
 
-## 🌐 Live Demo
+> **This is an educational estimate, not a security guarantee.** The numbers are only valid for passwords made of *random* characters (for example from a password generator). A password you invented yourself is usually much easier to guess than its entropy figure suggests.
 
-**[Try it live at buddhhu.github.io/Log2YouLose](https://buddhhu.github.io/Log2YouLose)**
+## 🌐 Live demo
+<https://amitkr-codes.github.io/Log2YouLose/>
 
-Experience the Password Entropy Analyzer in action! Test your passwords and see real-time security analysis with our interactive demo.
+## 🔒 Privacy
+Everything runs in your browser. The source contains no network calls, storage or analytics: what you type is never sent anywhere or saved. (This was checked in a browser with a fake password: no requests, nothing in local/session storage. Browser extensions and the page host are outside the app's control.) Even so, test a similar example instead of a password you really use.
 
 ## ✨ Features
+- Real-time entropy in bits, a Weak / Moderate / Strong **theoretical** rating, and a crack-time estimate
+- A warning when a password matches an obviously guessable pattern (a short built-in list of very common passwords, single-character repeats, keyboard and number sequences). This list is small and cannot catch every weak password.
+- Character checklist, show/hide button, labelled input and screen-reader friendly results
+- Vue 3 Composition API, TypeScript, Tailwind CSS 4, Vite
 
-- **Real-time Analysis** - Instant feedback as you type
-- **Entropy Calculation** - Precise mathematical entropy measurement in bits
-- **Security Requirements** - Visual checklist of password requirements
-- **Crack Time Estimation** - Realistic time estimates for password cracking
-- **Modern Dark UI** - Sleek, responsive design with glassmorphism effects
-- **TypeScript Support** - Full type safety and better developer experience
-- **Vue 3 Composition API** - Modern, reactive Vue.js architecture
+## 🧮 How the estimate works
+```
+entropy (bits) = length × log₂(charset size)
+```
+`charset size` adds 26 for lowercase, 26 for uppercase, 10 for digits and 32 for any other character present.
 
-## 🎯 Key Metrics
+| Rating (theoretical) | Entropy |
+|---|---|
+| Weak | below 40 bits |
+| Moderate | 40 to 60 bits |
+| Strong | 60 bits or more |
 
-The analyzer evaluates passwords based on:
+Crack time is the **upper bound** for trying every possible password at 10 billion guesses per second, which resembles an offline attack on a fast hash. Real attackers try likely passwords first, and slow hashes (bcrypt, Argon2) make attacks much slower, so treat the figure as a rough illustration. Results beyond a billion years are shown as "more than 1 billion years".
 
-- **Character Diversity**: Lowercase, uppercase, numbers, and special characters
-- **Length Requirements**: 8+ and 12+ character thresholds
-- **Entropy Calculation**: Mathematical randomness measurement
-- **Strength Classification**: Weak (<40 bits), Moderate (40-60 bits), Strong (60+ bits)
-- **Crack Time Estimates**: Based on 10 billion guesses per second
+What it does **not** consider: dictionary words, names, dates, patterns beyond the short list above, leaked-password databases, or how a site stores passwords.
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 16+
-- npm or yarn
-- Vue 3 project setup
-
-### Installation
-
-1. Clone the repository:
+## 🚀 Getting started
+Requires Node.js 22 (the version used in CI).
 
 ```bash
-git clone https://github.com/buddhhu/Log2YouLose.git
+git clone https://github.com/amitkr-codes/Log2YouLose.git
 cd Log2YouLose
+npm ci
+npm run dev        # http://localhost:5173/Log2YouLose/
 ```
 
-2. Install dependencies:
+| Command | Purpose |
+|---|---|
+| `npm test` | run the unit tests (vitest) |
+| `npm run build` | type-check and build to `dist/` |
+| `npm run preview` | serve the built app |
 
-```bash
-npm install
-# or
-yarn install
-```
+Deployment: pushing to `main` runs the GitHub Actions workflow (install, test, build) and publishes `dist/` to the `gh-pages` branch.
 
-3. Run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-```
-
-4. Open your browser to `http://localhost:5173`
-
-## 🧮 How It Works
-
-### Entropy Calculation
-
-The entropy is calculated using the formula:
-
-```
-Entropy = log₂(charset_size^password_length)
-```
-
-Where `charset_size` is determined by:
-
-- Lowercase letters: +26 characters
-- Uppercase letters: +26 characters
-- Numbers: +10 characters
-- Special characters: +32 characters
-
-### Security Requirements
-
-The analyzer checks for:
-
-1. **Lowercase Letters (a-z)** - Basic character set
-2. **Uppercase Letters (A-Z)** - Case variation
-3. **Numbers (0-9)** - Numeric characters
-4. **Special Characters (!@#$...)** - Symbols and punctuation
-5. **Minimum 8 Characters** - Industry standard minimum
-6. **Minimum 12 Characters** - Enhanced security threshold
-
-### Strength Classification
-
-- **Weak** (< 40 bits): Easily crackable
-- **Moderate** (40-60 bits): Reasonable for basic security
-- **Strong** (60+ bits): Highly secure
-
-## 🎨 Customization
-
-### Security Parameters
-
-Modify the entropy calculation in `usePasswordEntropy.ts`:
-
-```typescript
-// Adjust crack time calculation
-const guessesPerSecond = 1e10; // 10 billion guesses/second
-
-// Customize strength thresholds
-if (bits < 40) return "Weak";
-if (bits < 60) return "Moderate";
-return "Strong";
-```
-
-## 🛠️ Built With
-
-- **Vue 3** - Progressive JavaScript framework
-- **TypeScript** - Type-safe JavaScript
-- **Tailwind CSS** - Utility-first CSS framework
-- **Vite** - Fast build tool
-
-## 📊 Security Considerations
-
-This tool is designed for educational and guidance purposes. Remember:
-
-- Entropy calculations are theoretical maximums
-- Real-world attacks may vary in sophistication
-- Consider using a password manager for optimal security
-- Enable two-factor authentication when possible
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## 🛠️ Built with
+Vue 3 · TypeScript · Tailwind CSS · Vite · Vitest
 
 ## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Password security best practices from NIST guidelines
-- Entropy calculation methods from cryptographic standards
-- UI inspiration from modern security tools
-
-**⚡ Built with security and user experience in mind**
+MIT, see [LICENSE](LICENSE).
