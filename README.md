@@ -33,7 +33,7 @@ Crack time is the **upper bound** for trying every possible password at 10 billi
 What it does **not** consider: dictionary words, names, dates, patterns beyond the short list above, leaked-password databases, or how a site stores passwords.
 
 ## 🚀 Getting started
-Requires Node.js 22 (the version used in CI).
+Requires Node.js 22.12 or newer (CI uses Node 22; Vitest 5 needs 22.12+).
 
 ```bash
 git clone https://github.com/amitkr-codes/Log2YouLose.git
@@ -50,8 +50,19 @@ npm run dev        # http://localhost:5173/Log2YouLose/
 
 Deployment: pushing to `main` runs the GitHub Actions workflow (install, test, build) and publishes `dist/` to the `gh-pages` branch.
 
+## 🛡️ Known dependency advisories
+`npm audit --omit=dev` (what ships to the browser) reports **0 vulnerabilities**. `npm audit` for the full dev tree reports **3 moderate** advisories, all in the type-checking tool and none in runtime code:
+
+| Package | Why it is flagged | Status |
+|---|---|---|
+| `minimatch` (7.0.0 to 11.0.0) | Denial of service via glob amplification ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)); pulled in by `@vue/language-core` | Not fixed |
+| `@vue/language-core` | Depends on the vulnerable `minimatch` | Not fixed |
+| `vue-tsc` (direct dev dependency) | Depends on `@vue/language-core` | Not fixed |
+
+The fix is a breaking `vue-tsc` major upgrade (`npm audit fix --force` would do it). It was deliberately not applied; it needs a separate, tested change. The tool runs only on a developer machine and in CI during `npm run build`, on this repository's own source files.
+
 ## 🛠️ Built with
-Vue 3 · TypeScript · Tailwind CSS · Vite · Vitest
+Vue 3 · TypeScript · Tailwind CSS · Vite · Vitest. Icons are small inline SVGs (`src/components/icons.ts`); there is no icon font or icon library.
 
 ## 📝 License
 MIT, see [LICENSE](LICENSE).
